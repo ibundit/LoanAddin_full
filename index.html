@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Calculator Add-in</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="banner">
+    <h1>Loan Calculator Add-in</h1>
+</div>
+
+
+<h2>💰 เครื่องคำนวณสินเชื่อลดต้นลดดอก (ฉบับสมบูรณ์)</h2>
+<div class="input-group">
+<label for="paymentType">รูปแบบการชำระ:</label>
+<select id="paymentType" onchange="toggleInputs()">
+<option value="PERCENT_BALANCE">10% จากยอดคงเหลือ (ยอดผ่อนไม่คงที่)</option>
+<option value="EQUAL_INSTALLMENT">ยอดผ่อนคงที่ (เท่ากันทุกเดือน)</option>
+</select>
+</div>
+<div class="input-group">
+<label for="principal">ยอดเงินกู้ (บาท):</label>
+<input id="principal" min="1" required="" type="number" value="100000"/>
+</div>
+<div class="input-group">
+<label for="rate">อัตราดอกเบี้ยต่อปี (%):</label>
+<input id="rate" min="0.01" required="" type="number" value="5"/>
+</div>
+<div class="input-group" id="maxInstallmentsGroup">
+<label for="maxInstallments">จำนวนงวดที่ต้องการชำระ (เดือน):</label>
+<input id="maxInstallments" min="1" required="" type="number" value="120"/>
+</div>
+<div class="hidden" id="equalInstallmentOptions">
+<div class="input-group">
+<label for="calculateType">การกำหนดยอดผ่อนชำระ:</label>
+<select id="calculateType" onchange="toggleFixedPaymentInput()">
+<option value="SYSTEM_CALCULATE">ให้ระบบคำนวณให้ (ใช้จำนวนงวดที่ระบุ)</option>
+<option value="USER_DEFINED">กำหนดเอง</option>
+</select>
+</div>
+<div class="input-group hidden" id="userDefinedPaymentGroup">
+<label for="userDefinedPayment">ยอดผ่อนชำระต่อเดือน (บาท):</label>
+<input id="userDefinedPayment" min="0.01" type="number" value=""/>
+</div>
+</div>
+<button onclick="calculateLoan()">คำนวณ</button>
+<div id="results"></div>
+
+
+
+<script src="script.js"></script>
+</body>
+</html>
