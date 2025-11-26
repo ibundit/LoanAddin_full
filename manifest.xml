@@ -10,7 +10,7 @@
   <Description DefaultValue="Loan Calculator Add-in for Excel Online" />
   <Hosts><Host Name="Workbook" /></Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://yourdomain.com/LoanAddin_full/index.html" />
+    <SourceLocation DefaultValue="https://ibundit.github.io/LoanAddin_full/" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
 </OfficeApp>
