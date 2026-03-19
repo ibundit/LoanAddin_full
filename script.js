@@ -1,224 +1,232 @@
+/**
+ * script.js - Final Version
+ * รองรับ: ลดต้นลดดอก, ดอกเบี้ยคงที่ (รายเดือน/รายปี), คำนวณตามวันที่จริง
+ */
 
-        // Function to round to 2 decimal places for financial calculations
-        const round2 = (num) => Math.round(num * 100) / 100;
-        
-        // ฟังก์ชันคำนวณยอดผ่อนชำระคงที่ (PMT formula)
-        function calculatePMT(P, r, n) {
-            if (r === 0) {
-                return P / n;
-            }
-            // สูตร PMT = P [r(1+r)^n] / [(1+r)^n – 1]
-            return P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+// 1. ฟังก์ชันพื้นฐานและการปัดเศษ
+const round2 = (num) => Math.round(num * 100) / 100;
+
+function calculatePMT(P, r, n) {
+    if (r === 0) return P / n;
+    return P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+}
+
+function formatDateTH(dateObj) {
+    return dateObj.toLocaleDateString('th-TH', { year: '2-digit', month: 'short', day: 'numeric' });
+}
+
+/**
+ * 2. ฟังก์ชันควบคุม UI (ซ่อน/แสดงช่องกรอกข้อมูล)
+ */
+function toggleInputs() {
+    const interestType = document.getElementById('interestType').value;
+    const paymentType = document.getElementById('paymentType').value;
+    const calculateType = document.getElementById('calculateType').value;
+
+    const flatRateOptionsGroup = document.getElementById('flatRateOptionsGroup');
+    const dateSection = document.getElementById('dateSection');
+    const equalOptions = document.getElementById('equalInstallmentOptions');
+    const installmentGroup = document.getElementById('maxInstallmentsGroup');
+    const userDefinedPaymentGroup = document.getElementById('userDefinedPaymentGroup');
+
+    // จัดการส่วนดอกเบี้ย
+    if (interestType === 'FLAT') {
+        flatRateOptionsGroup.classList.remove('hidden');
+        if (dateSection) dateSection.classList.add('hidden');
+    } else {
+        flatRateOptionsGroup.classList.add('hidden');
+        if (dateSection) dateSection.classList.remove('hidden');
+    }
+
+    // จัดการส่วนรูปแบบการผ่อน
+    if (paymentType === 'EQUAL_INSTALLMENT') {
+        equalOptions.classList.remove('hidden');
+        if (calculateType === 'USER_DEFINED') {
+            userDefinedPaymentGroup.classList.remove('hidden');
+            installmentGroup.classList.add('hidden');
+        } else {
+            userDefinedPaymentGroup.classList.add('hidden');
+            installmentGroup.classList.remove('hidden');
         }
+    } else {
+        equalOptions.classList.add('hidden');
+        installmentGroup.classList.remove('hidden');
+        userDefinedPaymentGroup.classList.add('hidden');
+    }
+}
 
-        // ฟังก์ชันควบคุมการซ่อน/แสดงช่องป้อนข้อมูลหลัก
-        function toggleInputs() {
-            const paymentType = document.getElementById('paymentType').value;
-            const installmentGroup = document.getElementById('maxInstallmentsGroup');
-            const equalOptions = document.getElementById('equalInstallmentOptions');
-
-            if (paymentType === 'EQUAL_INSTALLMENT') {
-                equalOptions.classList.remove('hidden');
-                installmentGroup.classList.remove('hidden');
-                // เรียกฟังก์ชันย่อยเพื่อกำหนดการแสดงผลของยอดผ่อนชำระคงที่
-                toggleFixedPaymentInput(); 
-            } else {
-                equalOptions.classList.add('hidden');
-                installmentGroup.classList.remove('hidden'); // จำนวนงวดใช้ได้ทั้งสองโหมด
-            }
-        }
-
-        // ฟังก์ชันควบคุมการซ่อน/แสดงช่องป้อนยอดผ่อนชำระเอง
-        function toggleFixedPaymentInput() {
-            const calculateType = document.getElementById('calculateType').value;
-            const userDefinedPaymentGroup = document.getElementById('userDefinedPaymentGroup');
-            const installmentGroup = document.getElementById('maxInstallmentsGroup');
-
-            if (calculateType === 'USER_DEFINED') {
-                userDefinedPaymentGroup.classList.remove('hidden');
-                installmentGroup.classList.add('hidden'); // ซ่อนจำนวนงวดเมื่อกำหนดเอง
-            } else {
-                userDefinedPaymentGroup.classList.add('hidden');
-                installmentGroup.classList.remove('hidden'); // แสดงจำนวนงวดเมื่อให้ระบบคำนวณ
-            }
-        }
-
-        // ฟังก์ชันหลักในการคำนวณสินเชื่อ
-        function calculateLoan() {
-            const principal = parseFloat(document.getElementById('principal').value);
-            const annualRate = parseFloat(document.getElementById('rate').value);
-            const maxInstallmentsInput = document.getElementById('maxInstallments').value;
-            const paymentType = document.getElementById('paymentType').value;
-            const calculateType = document.getElementById('calculateType').value;
-            const userDefinedPayment = parseFloat(document.getElementById('userDefinedPayment').value);
-
-            let maxInstallments = parseInt(maxInstallmentsInput);
-            
-            // --- การตรวจสอบข้อมูลนำเข้า ---
-            if (isNaN(principal) || principal <= 0 || isNaN(annualRate) || annualRate < 0) {
-                document.getElementById('results').innerHTML = '<p class="warning">กรุณากรอก ยอดเงินกู้ และ อัตราดอกเบี้ย ให้ถูกต้อง</p>';
-                return;
-            }
-
-            if (paymentType === 'EQUAL_INSTALLMENT' && calculateType === 'SYSTEM_CALCULATE' && (isNaN(maxInstallments) || maxInstallments <= 0)) {
-                document.getElementById('results').innerHTML = '<p class="warning">กรุณาระบุ จำนวนงวดที่ต้องการชำระ</p>';
-                return;
-            }
-            if (paymentType === 'EQUAL_INSTALLMENT' && calculateType === 'USER_DEFINED' && (isNaN(userDefinedPayment) || userDefinedPayment <= 0)) {
-                document.getElementById('results').innerHTML = '<p class="warning">กรุณาระบุ ยอดผ่อนชำระต่อเดือน</p>';
-                return;
-            }
-            if (paymentType === 'PERCENT_BALANCE' && (isNaN(maxInstallments) || maxInstallments <= 0)) {
-                 // ตั้งค่า Max Iteration เป็นค่า default สูงสุดเผื่อไว้ ถ้าผู้ใช้ไม่ระบุในโหมด 10%
-                 maxInstallments = parseInt(maxInstallmentsInput) > 0 ? parseInt(maxInstallmentsInput) : 1000;
-            }
-
-            // --- การตั้งค่าเริ่มต้น ---
-            const monthlyRate = annualRate / 100 / 12; 
-            const paymentPercent = 0.10; 
-            
-            let balance = principal;
-            let payments = [];
-            let totalInterest = 0;
-            let totalPayment = 0;
-            let month = 0;
-            let fixedMonthlyPayment = 0;
-
-            if (paymentType === 'EQUAL_INSTALLMENT') {
-                if (calculateType === 'SYSTEM_CALCULATE') {
-                    // ให้ระบบคำนวณ: ใช้ PMT
-                    fixedMonthlyPayment = round2(calculatePMT(principal, monthlyRate, maxInstallments));
-                } else {
-                    // กำหนดเอง: ใช้ยอดที่ผู้ใช้ป้อน
-                    fixedMonthlyPayment = round2(userDefinedPayment);
-                    maxInstallments = 1000; // ตั้งค่าสูงสุดเพื่อวนลูปจนกว่าจะหมดหนี้
-                }
-            }
-            
-            // --- Loop การคำนวณ ---
-            // ตั้งค่า maxIterations ให้สูงพอในโหมดที่ต้องรอให้หนี้หมด (User Defined Payment หรือ 10% Balance)
-            const maxIterations = (paymentType === 'EQUAL_INSTALLMENT' && calculateType === 'SYSTEM_CALCULATE') ? maxInstallments : 1000;
-            
-            while (balance > 0.01 && month < maxIterations) { 
-                month++;
-                
-                let startBalance = balance;
-                let interestPayment = round2(balance * monthlyRate);
-                let principalPayment = 0;
-                let totalMonthlyPayment = 0;
-
-                if (paymentType === 'PERCENT_BALANCE') {
-                    // เงื่อนไข A: 10% จากยอดคงเหลือ
-                    principalPayment = round2(balance * paymentPercent);
-                    
-                    // --- เงื่อนไขที่ 2: ปรับงวดสุดท้ายให้เป็น 0.00 ---
-                    // 1. ถ้า 10% ของยอดคงเหลือมันมากกว่ายอดคงเหลือจริง (หนี้จะหมด)
-                    // 2. ถ้าถึงงวดสุดท้ายที่ผู้ใช้กำหนด (และหนี้จะหมดด้วยการจ่ายยอดคงเหลือ)
-                    if (principalPayment >= balance || (month === maxInstallments && principalPayment < balance)) {
-                        principalPayment = balance; // จ่ายเงินต้นคงเหลือทั้งหมด
-                    }
-                    
-                    totalMonthlyPayment = round2(interestPayment + principalPayment);
-
-                    // ถ้าถึงงวดที่กำหนดแล้ว แต่หนี้ยังไม่หมดจากการจ่าย 10% 
-                    if (month === maxInstallments && balance > 0.01 && principalPayment < balance) {
-                         // ในโหมด 10% เราหยุดคำนวณที่งวดนี้ แต่ไม่จ่ายเงินต้นเกิน 10% (ยกเว้นงวดสุดท้ายที่หนี้หมด)
-                    }
-
-
-                } else if (paymentType === 'EQUAL_INSTALLMENT') {
-                    // เงื่อนไข B: ยอดผ่อนคงที่
-                    totalMonthlyPayment = fixedMonthlyPayment;
-                    principalPayment = round2(totalMonthlyPayment - interestPayment);
-                    
-                    if (principalPayment <= 0 && balance > 0) {
-                        // ดอกเบี้ยสูงกว่ายอดผ่อนชำระ หรือดอกเบี้ยกินยอดผ่อนทั้งหมด
-                        principalPayment = 0;
-                        balance = startBalance; // ยอดคงเหลือไม่ลด (หรือเพิ่ม)
-                    }
-
-                    // --- เงื่อนไขที่ 2: ปรับงวดสุดท้ายให้เป็น 0.00 ---
-                    if (principalPayment >= balance || month === maxIterations) {
-                        principalPayment = balance;
-                        totalMonthlyPayment = round2(interestPayment + principalPayment);
-                    }
-                }
-                
-                // 5. ปรับยอดคงเหลือใหม่
-                balance = round2(balance - principalPayment);
-                
-                // 6. บันทึกผลลัพธ์
-                payments.push({
-                    month: month,
-                    startBalance: startBalance,
-                    interest: interestPayment,
-                    principal: principalPayment,
-                    totalPayment: totalMonthlyPayment,
-                    endBalance: balance < 0.01 ? 0.00 : balance
-                });
-
-                totalInterest += interestPayment;
-                totalPayment += totalMonthlyPayment;
-                
-                if (balance <= 0.01) {
-                    break;
-                }
-                
-                // กรณีที่ยอดผ่อนคงที่ที่ผู้ใช้กำหนดไม่พอจ่ายดอกเบี้ย
-                if (paymentType === 'EQUAL_INSTALLMENT' && calculateType === 'USER_DEFINED' && principalPayment <= 0 && balance === startBalance) {
-                     document.getElementById('results').innerHTML = '<p class="warning">**ยอดผ่อนชำระต่อเดือนไม่เพียงพอสำหรับจ่ายดอกเบี้ย!** กรุณาเพิ่มยอดผ่อน</p>';
-                     return;
-                }
-            }
-
-            // ***************** สร้างตารางผลลัพธ์ *****************
-            let html = '<div class="summary">' +
-                       '<h3>สรุปผลการคำนวณ</h3>';
-
-            if (paymentType === 'EQUAL_INSTALLMENT') {
-                const calculatedPayment = (calculateType === 'SYSTEM_CALCULATE') ? fixedMonthlyPayment : 'กำหนดเอง';
-                 html += '<p><strong>ยอดผ่อนชำระต่อเดือน:</strong> ' + (typeof calculatedPayment === 'number' ? calculatedPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' บาท' : 'กำหนดเอง (' + userDefinedPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' บาท)') + '</p>';
-            }
-            
-            if (balance > 0.01) {
-                 html += `<p class="warning">**การชำระสิ้นสุดที่งวดที่ ${month} เนื่องจากครบจำนวนงวดสูงสุด (${maxInstallments}) หรือถึงจำนวนวนซ้ำสูงสุด</p>` +
-                         '<p><strong>ยอดเงินต้นคงเหลือสุดท้าย:</strong> ' + balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' บาท</p>';
-            } else {
-                html += '<p><strong>จำนวนงวดที่ใช้ในการชำระ:</strong> ' + month + ' งวด</p>';
-            }
-            
-            html += '<p><strong>ดอกเบี้ยรวมที่ต้องจ่าย:</strong> ' + round2(totalInterest).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' บาท</p>' +
-                    '<p><strong>ยอดชำระรวมทั้งหมด:</strong> ' + round2(totalPayment).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' บาท</p>' +
-                    '</div>';
-
-            html += '<h3>ตารางรายละเอียดการชำระคืน</h3>';
-            html += '<table>' +
-                    '<thead><tr>' +
-                    '<th>งวดที่</th>' +
-                    '<th>ยอดคงเหลือเริ่มต้น</th>' +
-                    '<th>ดอกเบี้ย</th>' +
-                    '<th>เงินต้นที่ชำระ</th>' +
-                    '<th>ยอดชำระรวม</th>' +
-                    '<th>ยอดคงเหลือสิ้นงวด</th>' +
-                    '</tr></thead>' +
-                    '<tbody>';
-
-            payments.forEach(p => {
-                html += '<tr>' +
-                        '<td>' + p.month + '</td>' +
-                        '<td>' + p.startBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>' +
-                        '<td>' + p.interest.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>' +
-                        '<td>' + p.principal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>' +
-                        '<td>' + p.totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>' +
-                        '<td style="font-weight: ' + (p.endBalance === 0 ? 'bold' : 'normal') + '">' + p.endBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>' +
-                        '</tr>';
-            });
-
-            html += '</tbody></table>';
-
-            document.getElementById('results').innerHTML = html;
-        }
-
-        // เรียกใช้เมื่อโหลดหน้าเว็บ
-        toggleInputs(); 
+/**
+ * 3. ฟังก์ชันหลักในการคำนวณ
+ */
+function calculateLoan() {
+    // ดึงค่าจากหน้าจอ
+    const principal = parseFloat(document.getElementById('principal').value);
+    const rateInput = parseFloat(document.getElementById('rate').value);
+    const maxInstallmentsInput = document.getElementById('maxInstallments').value;
+    const interestType = document.getElementById('interestType').value;
+    const flatRatePeriod = document.getElementById('flatRatePeriod').value;
+    const paymentType = document.getElementById('paymentType').value;
+    const calculateType = document.getElementById('calculateType').value;
+    const userDefinedPayment = parseFloat(document.getElementById('userDefinedPayment').value);
     
+    const startDateVal = document.getElementById('startDate').value;
+    const statementDateVal = document.getElementById('statementDate').value;
+
+    let maxInstallments = parseInt(maxInstallmentsInput);
+    const resultsDiv = document.getElementById('results');
+
+    // --- Validation ---
+    if (isNaN(principal) || principal <= 0 || isNaN(rateInput) || rateInput < 0) {
+        showError("กรุณากรอก ยอดเงินกู้ และ อัตราดอกเบี้ย ให้ถูกต้อง"); return;
+    }
+    
+    let isDateMode = false;
+    let currentStartDateStr = startDateVal;
+    let currentEndDateStr = statementDateVal;
+
+    if (interestType === 'REDUCING' && startDateVal && statementDateVal) {
+        if (new Date(startDateVal) >= new Date(statementDateVal)) {
+            showError("วันที่สรุปยอดบัญชี ต้องอยู่หลังจาก วันที่เริ่มต้นกู้"); return;
+        }
+        isDateMode = true;
+    }
+
+    // --- เริ่มการคำนวณตั้งต้น ---
+    const rateDecimal = rateInput / 100;
+    let balance = principal;
+    let payments = [];
+    let totalInterest = 0;
+    let totalPayment = 0;
+    let month = 0;
+    let fixedMonthlyPayment = 0;
+    let fixedMonthlyInterest = 0;
+
+    if (interestType === 'FLAT') {
+        // แบบคงที่: ดอกเบี้ยเท่ากันทุกงวด คิดจากเงินต้นก้อนแรก
+        fixedMonthlyInterest = (flatRatePeriod === 'YEARLY') ? round2((principal * rateDecimal) / 12) : round2(principal * rateDecimal);
+        
+        if (paymentType === 'EQUAL_INSTALLMENT') {
+            if (calculateType === 'SYSTEM_CALCULATE') {
+                fixedMonthlyPayment = round2((principal + (fixedMonthlyInterest * maxInstallments)) / maxInstallments);
+            } else {
+                fixedMonthlyPayment = round2(userDefinedPayment);
+                maxInstallments = 240; // Limit ไว้ที่ 20 ปีกัน Loop ค้าง
+            }
+        }
+    } else {
+        // แบบลดต้นลดดอก
+        const monthlyRate = rateDecimal / 12;
+        if (paymentType === 'EQUAL_INSTALLMENT') {
+            if (calculateType === 'SYSTEM_CALCULATE') {
+                fixedMonthlyPayment = round2(calculatePMT(principal, monthlyRate, maxInstallments));
+            } else {
+                fixedMonthlyPayment = round2(userDefinedPayment);
+                maxInstallments = 600; // Limit 50 ปี
+            }
+        }
+    }
+
+    // --- Loop คำนวณตาราง ---
+    const maxIterations = (paymentType === 'EQUAL_INSTALLMENT' && calculateType === 'SYSTEM_CALCULATE') ? maxInstallments : 1000;
+
+    while (balance > 0.01 && month < maxIterations) {
+        month++;
+        let startBalance = balance;
+        let interestPayment = 0;
+        let dateInfoStr = '';
+
+        // คำนวณดอกเบี้ย
+        if (interestType === 'FLAT') {
+            interestPayment = fixedMonthlyInterest;
+        } else {
+            if (isDateMode) {
+                let d1 = new Date(currentStartDateStr);
+                let d2 = new Date(currentEndDateStr);
+                let diffDays = Math.ceil(Math.abs(d2 - d1) / (1000 * 60 * 60 * 24));
+                interestPayment = round2(balance * rateDecimal * (diffDays / 365));
+                dateInfoStr = `<span class="date-info">(${formatDateTH(d1)} - ${formatDateTH(d2)}: ${diffDays} วัน)</span>`;
+                
+                // เลื่อนวันที่ไปเดือนถัดไป
+                currentStartDateStr = currentEndDateStr;
+                let nextD2 = new Date(d2);
+                nextD2.setMonth(nextD2.getMonth() + 1);
+                currentEndDateStr = nextD2.toISOString().split('T')[0];
+            } else {
+                interestPayment = round2(balance * (rateDecimal / 12));
+            }
+        }
+
+        let principalPayment = 0;
+        let totalMonthlyPayment = 0;
+
+        if (paymentType === 'PERCENT_BALANCE') {
+            principalPayment = round2(balance * 0.10);
+            if (principalPayment >= balance || (month === maxInstallments)) principalPayment = balance;
+            totalMonthlyPayment = round2(interestPayment + principalPayment);
+        } else {
+            totalMonthlyPayment = fixedMonthlyPayment;
+            principalPayment = round2(totalMonthlyPayment - interestPayment);
+            if (principalPayment <= 0) { principalPayment = 0; totalMonthlyPayment = interestPayment; } // จ่ายแต่ดอก
+            if (principalPayment >= balance || month === maxIterations) {
+                principalPayment = balance;
+                totalMonthlyPayment = round2(interestPayment + principalPayment);
+            }
+        }
+
+        balance = round2(balance - principalPayment);
+        payments.push({
+            month, startBalance, interest: interestPayment, dateInfoStr, principal: principalPayment, totalPayment: totalMonthlyPayment, endBalance: balance < 0.01 ? 0 : balance
+        });
+
+        totalInterest += interestPayment;
+        totalPayment += totalMonthlyPayment;
+        if (balance <= 0.01) break;
+
+        // Check ถ้าหนี้ไม่ลดเลย
+        if (month > 1 && startBalance <= balance && interestType === 'REDUCING' && paymentType === 'EQUAL_INSTALLMENT') {
+            showError("ยอดผ่อนชำระน้อยเกินไป ไม่เพียงพอต่อดอกเบี้ย หนี้จะไม่หมด"); return;
+        }
+    }
+
+    // --- แสดงผลตาราง ---
+    renderResults(payments, totalInterest, totalPayment, month, balance, fixedMonthlyPayment, paymentType, calculateType, userDefinedPayment, isDateMode);
+}
+
+function renderResults(payments, totalInterest, totalPayment, month, balance, fixedMonthlyPayment, paymentType, calculateType, userDefinedPayment, isDateMode) {
+    let html = `<div class="summary"><h3>สรุปผลการคำนวณ</h3>`;
+    
+    if (paymentType === 'EQUAL_INSTALLMENT') {
+        let pmtShow = (calculateType === 'SYSTEM_CALCULATE') ? fixedMonthlyPayment : userDefinedPayment;
+        html += `<p><strong>ยอดผ่อนชำระต่อเดือน:</strong> ${pmtShow.toLocaleString()} บาท</p>`;
+    }
+    
+    html += `<p><strong>จำนวนงวดทั้งหมด:</strong> ${month} งวด</p>`;
+    html += `<p><strong>ดอกเบี้ยรวม:</strong> ${round2(totalInterest).toLocaleString()} บาท</p>`;
+    html += `<p><strong>รวมยอดจ่ายทั้งหมด:</strong> ${round2(totalPayment).toLocaleString()} บาท</p>`;
+    if (balance > 0.01) html += `<p class="warning">เงินต้นคงเหลือ: ${balance.toLocaleString()} บาท</p>`;
+    html += `</div>`;
+
+    html += `<table><thead><tr><th>งวด</th><th>ยอดเริ่มต้น</th><th>ดอกเบี้ย${isDateMode ? ' (วัน)' : ''}</th><th>เงินต้น</th><th>รวมจ่าย</th><th>คงเหลือ</th></tr></thead><tbody>`;
+    
+    payments.forEach(p => {
+        html += `<tr>
+            <td style="text-align:center">${p.month}</td>
+            <td>${p.startBalance.toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+            <td style="background:#f9f9f9">${p.interest.toLocaleString(undefined,{minimumFractionDigits:2})}${p.dateInfoStr}</td>
+            <td>${p.principal.toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+            <td>${p.totalPayment.toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+            <td style="font-weight:bold">${p.endBalance.toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+        </tr>`;
+    });
+    html += `</tbody></table>`;
+    document.getElementById('results').innerHTML = html;
+}
+
+function showError(msg) {
+    document.getElementById('results').innerHTML = `<div class="warning">${msg}</div>`;
+}
+
+// ผูก Event และรันครั้งแรก
+document.addEventListener('DOMContentLoaded', () => {
+    toggleInputs();
+});
