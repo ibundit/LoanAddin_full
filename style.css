@@ -1,16 +1,115 @@
+/* style.css */
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    padding: 20px; 
+    max-width: 900px; /* ขยายให้กว้างขึ้นรองรับตารางที่มีข้อมูลเยอะ */
+    margin: auto; 
+    line-height: 1.6;
+    color: #333;
+}
 
-        body { font-family: 'Arial', sans-serif; padding: 20px; max-width: 800px; margin: auto; }
-        h2 { color: #333; }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .input-group input[type="number"], .input-group select { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;}
-        button:hover { background-color: #0056b3; }
-        #results table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        #results th, #results td { border: 1px solid #ddd; padding: 8px; text-align: right; }
-        #results th { background-color: #f2f2f2; text-align: center; }
-        .summary { margin-top: 20px; padding: 15px; border: 1px solid #007bff; background-color: #e6f0ff; border-radius: 4px; }
-        .warning { color: red; font-weight: bold; }
-        /* ซ่อน/แสดงตามเงื่อนไข */
-        .hidden { display: none; }
-    
+h2 { color: #2c3e50; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+
+.section-title { 
+    margin-top: 25px; 
+    border-bottom: 1px solid #ddd; 
+    padding-bottom: 5px; 
+    color: #555;
+    font-size: 1.1em;
+}
+
+.input-group { margin-bottom: 15px; }
+
+.input-group label { 
+    display: block; 
+    margin-bottom: 5px; 
+    font-weight: bold; 
+    font-size: 0.95em; 
+}
+
+/* ปรับให้รองรับ input type="date" ด้วย */
+.input-group input[type="number"], 
+.input-group input[type="date"], 
+.input-group select { 
+    width: 100%; 
+    padding: 10px; 
+    box-sizing: border-box; 
+    border: 1px solid #ccc; 
+    border-radius: 4px; 
+    font-size: 1em;
+}
+
+button { 
+    padding: 12px 15px; 
+    background-color: #007bff; 
+    color: white; 
+    border: none; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    margin-top: 10px; 
+    font-size: 1.1em;
+    width: 100%; /* ให้ปุ่มกว้างเต็มพื้นที่เพื่อให้กดง่ายบนมือถือ */
+    transition: background-color 0.3s;
+}
+
+button:hover { background-color: #0056b3; }
+
+#results table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 20px; 
+    font-size: 0.9em; 
+}
+
+#results th, #results td { 
+    border: 1px solid #ddd; 
+    padding: 10px 8px; 
+    text-align: right; 
+}
+
+#results th { 
+    background-color: #f8f9fa; 
+    color: #333;
+    text-align: center; 
+    font-weight: bold;
+}
+
+/* แถวเว้นแถวให้ดูตารางง่ายขึ้น */
+#results tr:nth-child(even) { background-color: #fafafa; }
+
+.summary { 
+    margin-top: 20px; 
+    padding: 20px; 
+    border: 1px solid #007bff; 
+    background-color: #f0f7ff; 
+    border-radius: 6px; 
+}
+
+.summary h3 { margin-top: 0; color: #007bff; }
+
+.warning { 
+    color: #d9534f; 
+    font-weight: bold; 
+    background-color: #fdf7f7;
+    padding: 10px;
+    border: 1px solid #eed3d7;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+/* ส่วนแสดงข้อมูลวันที่เล็กๆ ในตาราง */
+.date-info { 
+    display: block; 
+    font-size: 0.85em; 
+    color: #7f8c8d; 
+    margin-top: 4px; 
+    font-style: italic;
+}
+
+/* ซ่อน/แสดงตามเงื่อนไข */
+.hidden { display: none; }
+
+/* ทำให้ตารางเลื่อนได้ในมือถือ */
+@media screen and (max-width: 600px) {
+    #results { overflow-x: auto; }
+}
