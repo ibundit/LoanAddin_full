@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Loan Calculator Add-in</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Calculator Add-in</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -12,44 +12,75 @@
     <h1>Loan Calculator Add-in</h1>
 </div>
 
+<h2>💰 เครื่องคำนวณสินเชื่อ (ฉบับสมบูรณ์)</h2>
 
-<h2>💰 เครื่องคำนวณสินเชื่อลดต้นลดดอก (ฉบับสมบูรณ์)</h2>
 <div class="input-group">
-<label for="paymentType">รูปแบบการชำระ:</label>
-<select id="paymentType" onchange="toggleInputs()">
-<option value="PERCENT_BALANCE">10% จากยอดคงเหลือ (ยอดผ่อนไม่คงที่)</option>
-<option value="EQUAL_INSTALLMENT">ยอดผ่อนคงที่ (เท่ากันทุกเดือน)</option>
-</select>
+    <label for="principal">ยอดเงินกู้ (บาท):</label>
+    <input id="principal" min="1" required="" type="number" value="100000"/>
 </div>
+
 <div class="input-group">
-<label for="principal">ยอดเงินกู้ (บาท):</label>
-<input id="principal" min="1" required="" type="number" value="100000"/>
+    <label for="interestType">ประเภทอัตราดอกเบี้ย:</label>
+    <select id="interestType" onchange="toggleInputs()">
+        <option value="REDUCING">1. ลดต้นลดดอก (Effective Rate)</option>
+        <option value="FLAT">2. คงที่ (Flat Rate)</option>
+    </select>
 </div>
+
+<div class="input-group hidden" id="flatRateOptionsGroup">
+    <label for="flatRatePeriod">รูปแบบดอกเบี้ยคงที่:</label>
+    <select id="flatRatePeriod">
+        <option value="YEARLY">ต่อปี (เช่น สินเชื่อรถยนต์)</option>
+        <option value="MONTHLY">ต่อเดือน</option>
+    </select>
+</div>
+
 <div class="input-group">
-<label for="rate">อัตราดอกเบี้ยต่อปี (%):</label>
-<input id="rate" min="0.01" required="" type="number" value="5"/>
+    <label for="rate">อัตราดอกเบี้ย (%):</label>
+    <input id="rate" min="0.01" required="" type="number" value="5"/>
 </div>
+
+<div class="input-group">
+    <label for="paymentType">รูปแบบการชำระ:</label>
+    <select id="paymentType" onchange="toggleInputs()">
+        <option value="PERCENT_BALANCE">10% จากยอดคงเหลือ (ยอดผ่อนไม่คงที่)</option>
+        <option value="EQUAL_INSTALLMENT">ยอดผ่อนคงที่ (เท่ากันทุกเดือน)</option>
+    </select>
+</div>
+
 <div class="input-group" id="maxInstallmentsGroup">
-<label for="maxInstallments">จำนวนงวดที่ต้องการชำระ (เดือน):</label>
-<input id="maxInstallments" min="1" required="" type="number" value="120"/>
+    <label for="maxInstallments">จำนวนงวดที่ต้องการชำระ (เดือน):</label>
+    <input id="maxInstallments" min="1" required="" type="number" value="12"/>
 </div>
+
 <div class="hidden" id="equalInstallmentOptions">
-<div class="input-group">
-<label for="calculateType">การกำหนดยอดผ่อนชำระ:</label>
-<select id="calculateType" onchange="toggleFixedPaymentInput()">
-<option value="SYSTEM_CALCULATE">ให้ระบบคำนวณให้ (ใช้จำนวนงวดที่ระบุ)</option>
-<option value="USER_DEFINED">กำหนดเอง</option>
-</select>
+    <div class="input-group">
+        <label for="calculateType">การกำหนดยอดผ่อนชำระ:</label>
+        <select id="calculateType" onchange="toggleInputs()">
+            <option value="SYSTEM_CALCULATE">ให้ระบบคำนวณให้ (ใช้จำนวนงวดที่ระบุ)</option>
+            <option value="USER_DEFINED">กำหนดเอง</option>
+        </select>
+    </div>
+    <div class="input-group hidden" id="userDefinedPaymentGroup">
+        <label for="userDefinedPayment">ยอดผ่อนชำระต่อเดือน (บาท):</label>
+        <input id="userDefinedPayment" min="0.01" type="number" value=""/>
+    </div>
 </div>
-<div class="input-group hidden" id="userDefinedPaymentGroup">
-<label for="userDefinedPayment">ยอดผ่อนชำระต่อเดือน (บาท):</label>
-<input id="userDefinedPayment" min="0.01" type="number" value=""/>
+
+<div id="dateSection">
+    <div class="input-group">
+        <label for="startDate">วันที่เริ่มต้นกู้:</label>
+        <input type="date" id="startDate">
+    </div>
+    <div class="input-group">
+        <label for="statementDate">วันที่สรุปยอดบัญชี (งวดแรก):</label>
+        <input type="date" id="statementDate">
+    </div>
 </div>
-</div>
+
 <button onclick="calculateLoan()">คำนวณ</button>
+
 <div id="results"></div>
-
-
 
 <script src="script.js"></script>
 </body>
